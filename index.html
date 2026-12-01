@@ -88,7 +88,21 @@ body.nohello #hello{display:none}body:not(.nohello) #helloOpen{display:none}body
 #intro.open .cl.l{transform:translateX(-80%)}#intro.open .cl.r{transform:translateX(80%)}
 #intro .ttl{position:relative;z-index:1;text-align:center;padding:0 16px;transition:opacity .5s,transform .6s}
 #intro.open .ttl{opacity:0;transform:translateY(-24px) scale(.96)}
-#intro h1{font:900 clamp(46px,9vw,96px)/1 Nunito,sans-serif;color:#fff;margin:0 0 18px;text-shadow:0 5px 0 #e3a83c,0 12px 26px rgba(120,80,20,.25)}
+#intro .peek{position:relative;z-index:0;width:clamp(120px,17vw,170px);height:clamp(96px,13.5vw,136px);margin:0 auto -.16em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 74%,transparent 100%);mask-image:linear-gradient(#000 74%,transparent 100%)}
+#intro .peek .bob{position:absolute;inset:0;transform-origin:50% 100%}
+#intro .peek img{position:absolute;left:0;bottom:-34%;width:100%;transform:translateY(110%) rotate(-10deg);transform-origin:50% 90%;animation:peekUp 1s cubic-bezier(.34,1.56,.64,1) 1.1s forwards}
+#intro .peek .bob{animation:peekIdle 3.4s ease-in-out 2.2s infinite}
+#intro .peek.hop .bob{animation:peekHop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes peekUp{0%{transform:translateY(110%) rotate(-10deg)}55%{transform:translateY(-7%) rotate(5deg)}78%{transform:translateY(2%) rotate(-2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes peekIdle{0%,100%{transform:none}25%{transform:translateY(-4px) rotate(-4deg)}50%{transform:none}70%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes peekHop{0%{transform:none}35%{transform:translateY(-22%) rotate(-6deg) scale(1.04)}65%{transform:translateY(-6%) rotate(5deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){#intro .peek img{animation:none;transform:none}#intro .peek .bob{animation:none}}
+.langs{display:inline-flex;gap:3px;padding:3px;margin-top:10px;background:rgba(255,255,255,.6);border:2px solid #c4b89e;border-radius:50px}
+.langs button{font:700 13px/1 Nunito,"Noto Sans SC",sans-serif;color:#8a7b66;background:transparent;border:0;border-radius:50px;padding:8px 13px;min-height:34px;transition:background .2s,color .2s}
+.langs button:hover{background:rgba(25,200,185,.1);color:var(--body)}.langs button.on{background:#0cc0b5;color:#fff9e3}
+.langs button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#intro .langs{margin-top:18px}
+#intro h1{position:relative;z-index:1;font:900 clamp(46px,9vw,96px)/1 Nunito,sans-serif;color:#fff;margin:0 0 18px;text-shadow:0 5px 0 #e3a83c,0 12px 26px rgba(120,80,20,.25)}
 #intro h1 span{display:inline-block;animation:hop 2.6s ease-in-out infinite}
 @keyframes hop{0%,72%,100%{transform:none}80%{transform:translateY(-14px) rotate(-5deg)}88%{transform:translateY(2px)}}
 #intro .sub{font-size:18px;margin:0 0 34px}
@@ -242,9 +256,11 @@ body.reading #hint,body.reading #hello p{display:none}
 <div id="intro">
   <div class="cl l"></div><div class="cl r"></div>
   <div class="ttl">
+    <div class="peek" aria-hidden="true"><div class="bob"><img src="art/mina-head.png" alt=""></div></div>
     <h1 aria-label="Mina's Island"></h1>
     <div class="sub"><span class="rib"><i class="rb l"></i><i class="rb r"></i><i class="rk l"></i><i class="rk r"></i><i class="rf"></i><span class="rt"><span id="introSub">Raising the island…</span></span></span></div>
-    <div class="row"><button class="btn" id="startBtn" disabled>Visit the island</button><button class="btn ghost" id="introSound" aria-pressed="false">Sound off</button></div>
+    <div class="row"><button class="btn" id="startBtn" data-i="visit" disabled>Visit the island</button><button class="btn ghost" id="introSound" aria-pressed="false">Sound off</button></div>
+    <div class="langs" role="group" data-ia="langPick" aria-label="Language"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">EN</button><button type="button" data-l="it">IT</button></div>
   </div>
 </div>
 <div id="talk" role="status" aria-live="polite"><span class="who"><span class="rib" style="--rf:#e59266"><i class="rb l"></i><i class="rb r"></i><i class="rk l"></i><i class="rk r"></i><i class="rf"></i><span class="rt">Mina</span></span></span><div class="bub"><span id="talkText"></span><i class="more"></i></div></div>
@@ -252,20 +268,21 @@ body.reading #hint,body.reading #hello p{display:none}
 <div id="toast" role="status"></div>
 <div id="pins"></div>
 
-<button class="btn ghost" id="helloOpen" hidden>Mina’s island ▸</button>
+<button class="btn ghost" id="helloOpen" data-i="helloOpen" hidden>Mina’s island ▸</button>
 <header id="hello">
   <button class="x hx" id="helloX" aria-label="Hide name card">×</button>
   <h1>Mingxuan “Mina” Jin</h1>
-  <p>Linguistic Computing MSc in Milan · NLP, AI agents & backend · 中文 / English / Italiano</p>
+  <p data-i="tagline">Linguistic Computing MSc in Milan · NLP, AI agents & backend · 中文 / English / Italiano</p>
   <div class="row">
-    <button class="btn" id="tour">Start the tour</button>
-    <button class="btn ghost" id="openCv">Plain resume</button>
+    <button class="btn" id="tour" data-i="tour">Start the tour</button>
+    <button class="btn ghost" id="openCv" data-i="plain">Plain resume</button>
     <button class="btn ghost" id="passBtn">Passport 0/8</button>
   </div>
-  <div class="sws"><span class="swl"><button type="button" class="switch" id="soundBtn" role="switch" aria-checked="false" aria-labelledby="lSound"><span class="handle"></span><span class="inner">OFF</span></button><span id="lSound">Sound</span></span><span class="swl"><button type="button" class="switch" id="clockBtn" role="switch" aria-checked="true" aria-labelledby="lClock"><span class="handle"></span><span class="inner">ON</span></button><span id="lClock">Clock</span></span><span class="swl"><button type="button" class="switch" id="nightBtn" role="switch" aria-checked="false" aria-labelledby="lNight"><span class="handle"></span><span class="inner">OFF</span></button><span id="lNight">Night sky</span></span></div>
+  <div class="sws"><span class="swl"><button type="button" class="switch" id="soundBtn" role="switch" aria-checked="false" aria-labelledby="lSound"><span class="handle"></span><span class="inner">OFF</span></button><span id="lSound" data-i="sound">Sound</span></span><span class="swl"><button type="button" class="switch" id="clockBtn" role="switch" aria-checked="true" aria-labelledby="lClock"><span class="handle"></span><span class="inner">ON</span></button><span id="lClock" data-i="clock">Clock</span></span><span class="swl"><button type="button" class="switch" id="nightBtn" role="switch" aria-checked="false" aria-labelledby="lNight"><span class="handle"></span><span class="inner">OFF</span></button><span id="lNight" data-i="night">Night sky</span></span></div>
+  <div class="langs" role="group" data-ia="langPick" aria-label="Language"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">EN</button><button type="button" data-l="it">IT</button></div>
 </header>
 <div id="clock" role="timer" aria-live="off"><button class="cx" id="clockX" aria-label="Hide clock">×</button><div class="t"><span id="hh">--</span><span class="c">:</span><span id="mm">--</span></div><div class="ln" aria-hidden="true"></div><div class="d"><span class="md" id="md"></span><span class="wd" id="wd"></span></div></div>
-<div id="hint">Click a building · click the grass to take a walk</div>
+<div id="hint" data-i="hint">Click a building · click the grass to take a walk</div>
 
 <aside id="card" aria-live="polite" aria-hidden="true">
   <button class="x" id="close" aria-label="Close">×</button>
@@ -292,28 +309,68 @@ body.reading #hint,body.reading #hello p{display:none}
   <button class="x" id="cvClose" aria-label="Back to the island">×</button>
   <div class="wrap">
     <h1>Mingxuan “Mina” Jin</h1>
-    <p class="sub">Milan, Italy · MSc Linguistic Computing (2025–2027) · Chinese (native), English C1, Italian C1</p>
-    <h2>Timeline</h2>
+    <p class="sub" data-i="cvSub">Milan, Italy · MSc Linguistic Computing (2025–2027) · Chinese (native), English C1, Italian C1</p>
+    <h2 data-i="hTimeline">Timeline</h2>
     <div class="cal" id="cvCal"></div>
-    <h2>Languages</h2>
+    <h2 data-i="hLang">Languages</h2>
     <div id="cvLang"></div>
-    <h2>Experience and education</h2>
+    <h2 data-i="hExp">Experience and education</h2>
     <div id="cvList"></div>
-    <h2>Ask Mina</h2>
+    <h2 data-i="hAsk">Ask Mina</h2>
     <div id="cvFaq"></div>
-    <div class="foot">© <span id="yr"></span> Mingxuan Jin · Made with Three.js and Blender · build 11 (Dec 1, 17:50)<button id="replay">Replay the opening</button> · <a href="study-notes/" style="color:var(--mint);font-weight:800;text-decoration:none">Study notes</a></div>
+    <div class="foot">© <span id="yr"></span> Mingxuan Jin · <span data-i="made">Made with Three.js and Blender</span> · build 12<button id="replay" data-i="replay">Replay the opening</button> · <a href="https://mingxuanjin.github.io/study-notes/" data-i="notes" style="color:var(--mint);font-weight:800;text-decoration:none">Study notes</a></div>
   </div>
   </div>
 </div>
 <div id="pass" role="dialog" aria-modal="true" aria-label="Island passport"><div class="sheet"><div class="blob">
   <button class="x" id="passClose" aria-label="Close passport">×</button>
-  <div class="ttl"><span class="rib" style="--rf:#e59266"><i class="rb l"></i><i class="rb r"></i><i class="rk l"></i><i class="rk r"></i><i class="rf"></i><span class="rt">Island Passport</span></span></div>
+  <div class="ttl"><span class="rib" style="--rf:#e59266"><i class="rb l"></i><i class="rb r"></i><i class="rk l"></i><i class="rk r"></i><i class="rf"></i><span class="rt"><span data-i="passTitle">Island Passport</span></span></span></div>
   <div class="grid" id="passGrid"></div>
   <p id="passNote"></p>
 </div></div></div>
 <div id="tip" aria-hidden="true"><div class="blob"><b id="tipT"></b><span id="tipK"></span></div></div>
 <div id="iris" aria-hidden="true"><div class="boat"><svg viewBox="0 0 48 48" fill="none" stroke="#2A2A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><defs><path id="sbw" d="M4.85 43.15 C 8.68 41.24 10.59 45.07 14.42 43.15 C 18.25 41.24 20.17 45.07 24 43.15 C 27.83 41.24 29.75 45.07 33.58 43.15 C 37.41 41.24 39.32 45.07 43.15 43.15" stroke="#2A9D8F" stroke-width="1.9"/><clipPath id="sbc"><rect x="9.63" y="0" width="28.74" height="48"/></clipPath></defs><g transform="translate(24 39.32) scale(.8) translate(-24 -39.32)"><g class="sb-boat"><path d="M22.08 9.64 L 22.08 27.83 L 9.64 27.83 Z" fill="#E76F51"/><path d="M25.92 6.76 L 25.92 27.83 L 39.32 27.83 Z" fill="#FAEDCD"/><path d="M24 4.85 L 24 29.75" stroke-width="3"/><path d="M7.72 31.66 L 40.28 31.66 L 35.49 39.32 L 12.51 39.32 Z" fill="#8B5E3C"/><circle cx="29.75" cy="17.3" r="1.53" fill="#E76F51" stroke="none"/></g></g><g clip-path="url(#sbc)"><g transform="translate(0 1.2)"><g class="sb-wave"><use href="#sbw" transform="translate(-81.45 0)"/><use href="#sbw" transform="translate(-43.15 0)"/><use href="#sbw" transform="translate(-4.85 0)"/><use href="#sbw" transform="translate(33.45 0)"/></g></g></g></svg></div></div>
 
+<script>
+window.I18N={
+en:{short:['Home','BFSU','Perugia','NIO','Cattolica','TikTok','Workshop','Mail dock'],
+ timeline:['BA · BFSU','MSc · Cattolica','TikTok'],langs:[['Chinese','Native'],['English','C1'],['Italian','C1']],
+ lines:['Hi, welcome to my island! Every building is a chapter of my story. Pick one, or just take a walk.','Four years of Italian in Beijing. This is where it all started!','My exchange year, up on a hill in Umbria. I even started dreaming in Italian here.','At NIO I built Italian training data for large language models. Ciao!','My master’s in Milan: computational linguistics, plus a lot of self-study on the side.','Next chapter: data and insights for TikTok Italy.','My workshop! Agents, backends, a desktop pet… and this island.','Want to say hi? The mailbox is always open.'],
+ faq:[['Where are you based?','Milan, Italy.'],['What roles are you looking for?','Hands-on engineering and ML internships at international companies in Milan, moving towards algorithm and engineering roles.'],['Which languages can you work in?','Chinese (native), English (C1) and Italian (C1).'],['When do you graduate?','My MSc in Linguistic Computing at Università Cattolica is expected to finish in 2027.'],['Can you do an internship during your studies?','Yes. Full-time or part-time both work, since my master’s courses do not require attendance.']],
+ stops:null,
+ ui:{tagline:'Linguistic Computing MSc in Milan · NLP, AI agents & backend · 中文 / English / Italiano',tour:'Start the tour',plain:'Plain resume',passport:'Passport {c}/{n}',sound:'Sound',clock:'Clock',night:'Night sky',helloOpen:'Mina’s island ▸',hint:'Click a building · click the grass to take a walk',visit:'Visit the island',loading:'Raising the island…',ready:'A resume you can walk around',failed:'The 3D island could not load here — opening the plain resume.',soundOn:'Sound on',soundOff:'Sound off',next:'Next →',backHome:'Back home',cvSub:'Milan, Italy · MSc Linguistic Computing (2025–2027) · Chinese (native), English C1, Italian C1',hTimeline:'Timeline',hLang:'Languages',hExp:'Experience and education',hAsk:'Ask Mina',replay:'Replay the opening',notes:'Study notes',made:'Made with Three.js and Blender',passTitle:'Island Passport',passFull:'All 8 stamps collected. Thanks for exploring!',passNote:'{c} of {n} stamps. Visit every building to fill your passport.',stamp:'Stamp collected! <b></b> {c}/{n}',fullLine:'Your passport is full! You’ve seen my whole story. Thanks for visiting.',about:'About me',languages:'Languages',skills:'Skills',highlights:'Highlights',projects:'Projects',photos:'Photos',letter:'Write a letter',ask:'Ask Mina',after:'What I’m after',lName:'Your name',lEmail:'Your email',lMsg:'Message',copy:'Copy letter',openMail:'Open in email',copied:'Copied! Paste it into an email to Mina.',blocked:'Copying is blocked here. Select the message and copy it yourself.',hi:'Hi Mina,',mailLabel:'Mina’s email: ',loc:'en-US',introTitle:'Mina’s Island',hideCard:'Hide name card',hideClock:'Hide clock',close:'Close',sections:'Chapter sections',langPick:'Language'}},
+zh:{short:['家','北外','佩鲁贾','蔚来','圣心','TikTok','工作坊','邮局码头'],
+ timeline:['本科 · 北外','硕士 · 圣心','TikTok'],langs:[['中文','母语'],['英语','C1'],['意大利语','C1']],
+ lines:['嗨，欢迎来到我的小岛！每栋建筑都是我故事里的一章，挑一栋看看，或者随便逛逛吧。','在北京学了四年意大利语，一切都从这里开始！','交换的那一年，我住在翁布里亚的山城上，连做梦都开始说意大利语了。','在蔚来，我为大语言模型做意大利语训练数据。Ciao!','米兰的硕士：计算语言学，外加大量课外自学。','下一章：为 TikTok 意大利做数据分析与洞察。','我的工作坊！智能体、后端、桌宠……还有这座小岛。','想打个招呼吗？邮筒随时开着。'],
+ faq:[['你在哪里？','意大利米兰。'],['在找什么样的岗位？','米兰国际公司的工程类和机器学习实习，长期往算法和工程方向发展。'],['能用哪些语言工作？','中文（母语）、英语（C1）、意大利语（C1）。'],['什么时候毕业？','圣心大学计算语言学硕士，预计 2027 年毕业。'],['读书期间能实习吗？','可以，全职或兼职都行，硕士课程不要求出勤。']],
+ stops:[
+  {kick:'欢迎',title:'你好，我是 Mina',org:'Mingxuan Jin · 意大利米兰',meta:['寻找工程类实习','三语'],pts:['米兰圣心天主教大学计算语言学硕士在读，正朝工程和机器学习方向发展。','从意大利语本科转向语言技术：LLM 数据、NLP 和 AI 智能体。','中文母语，英语 C1，意大利语 C1，三种语言都能工作。'],tags:['NLP','AI 智能体','后端','Python']},
+  {kick:'2021 – 2025 · 北京',title:'意大利语言文化 学士',org:'北京外国语大学',meta:['中国北京','意大利语 C1'],pts:['四年意大利语言、文学与文化学习。','大三通过意大利语 C1 认证。'],tags:['意大利语','翻译','语言学']},
+  {kick:'交换一年 · 翁布里亚',title:'交换生',org:'佩鲁贾外国人大学',meta:['意大利佩鲁贾'],pts:['在意大利专为外国学生开设的大学交换一年。','住在台伯河谷上方的山城里，学习和生活全用意大利语。'],tags:['意大利语','跨文化']},
+  {kick:'实习 · 北京',title:'NLP 实习生',org:'蔚来 NIO',meta:['中国北京'],pts:['为大语言模型构建意大利语训练数据。','在语言质量和模型需求之间搭桥，服务意大利市场。'],tags:['LLM 数据','NLP','意大利语']},
+  {kick:'2025 – 2027（预计）· 米兰',title:'计算语言学 硕士',org:'米兰圣心天主教大学',meta:['意大利米兰','学费减免 + 奖学金'],pts:['计算语言学与语言技术方向的硕士。','课程之外大量自学：AI 智能体、后端开发和算法。'],tags:['计算语言学','Python','机器学习']},
+  {kick:'2026 入职 · 米兰',title:'数据分析与洞察项目实习生',org:'TikTok 意大利',meta:['意大利米兰'],pts:['为意大利电商市场做数据分析与洞察。'],tags:['数据分析','电商','洞察']},
+  {kick:'技能与个人项目',title:'工作坊灯塔',org:'我业余时间做的东西',meta:['一直在做东西'],pts:['用 LangChain、LangGraph 和 deepagents 做 AI 智能体。','后端开发；为工程类面试练习算法。','一个显示 Claude 用量额度的桌宠，用 vibe coding 做的，形象来自我家狗狗的照片。','这座小岛：用 Three.js 写的 3D 简历。','在考的认证：微软 DP-800、AWS 解决方案架构师助理。'],tags:['LangGraph','LangChain','Python','后端','Three.js','Azure','AWS']},
+  {kick:'打个招呼',title:'邮局码头',org:'常驻意大利米兰',meta:['工程类实习','米兰 · 以后都柏林'],pts:['在米兰寻找国际公司的工程与机器学习实习。','面试可以用英语、意大利语或中文。'],tags:['米兰','可远程','英 / 意 / 中']}],
+ ui:{tagline:'米兰 · 计算语言学硕士 · NLP、AI 智能体与后端 · 中文 / English / Italiano',tour:'开始游览',plain:'文字版简历',passport:'护照 {c}/{n}',sound:'音效',clock:'时钟',night:'夜空',helloOpen:'Mina 的小岛 ▸',hint:'点击建筑查看经历 · 点击草地去散步',visit:'进入小岛',loading:'小岛升起中…',ready:'一份可以逛的简历',failed:'3D 小岛无法在这里加载，正在打开文字版简历。',soundOn:'音效开',soundOff:'音效关',next:'下一站 →',backHome:'回家',cvSub:'意大利米兰 · 计算语言学硕士（2025–2027）· 中文（母语）、英语 C1、意大利语 C1',hTimeline:'时间线',hLang:'语言',hExp:'经历与教育',hAsk:'问问 Mina',replay:'重播开场',notes:'学习笔记',made:'用 Three.js 和 Blender 制作',passTitle:'小岛护照',passFull:'8 个章全部集齐，谢谢你的探索！',passNote:'已集 {c}/{n} 个章，逛完每栋建筑就能集满护照。',stamp:'集到一个章！<b></b> {c}/{n}',fullLine:'护照集满了！我的故事你都看完啦，谢谢来玩。',about:'关于我',languages:'语言',skills:'技能',highlights:'亮点',projects:'项目',photos:'照片',letter:'写封信',ask:'问问 Mina',after:'我在找什么',lName:'你的名字',lEmail:'你的邮箱',lMsg:'留言',copy:'复制信件',openMail:'用邮件发送',copied:'已复制！粘贴到发给 Mina 的邮件里就行。',blocked:'这里无法自动复制，请手动选中留言复制。',hi:'Mina 你好，',mailLabel:'Mina 的邮箱：',loc:'zh-CN',introTitle:'Mina 的小岛',hideCard:'隐藏名片',hideClock:'隐藏时钟',close:'关闭',sections:'章节分页',langPick:'语言'}},
+it:{short:['Casa','BFSU','Perugia','NIO','Cattolica','TikTok','Laboratorio','Molo della posta'],
+ timeline:['Laurea · BFSU','Magistrale · Cattolica','TikTok'],langs:[['Cinese','Madrelingua'],['Inglese','C1'],['Italiano','C1']],
+ lines:['Ciao, benvenuti sulla mia isola! Ogni edificio è un capitolo della mia storia. Sceglietene uno, o fate una passeggiata.','Quattro anni di italiano a Pechino. È iniziato tutto qui!','Il mio anno di scambio, su una collina in Umbria. Ho perfino iniziato a sognare in italiano.','In NIO ho creato dati di addestramento in italiano per i modelli linguistici. Ciao!','Il mio master a Milano: linguistica computazionale, più tanto studio da autodidatta.','Prossimo capitolo: dati e insight per TikTok Italia.','Il mio laboratorio! Agenti, backend, un desktop pet… e quest’isola.','Vuoi salutarmi? La cassetta della posta è sempre aperta.'],
+ faq:[['Dove vivi?','A Milano.'],['Che ruoli cerchi?','Tirocini pratici in ingegneria e ML in aziende internazionali a Milano, verso ruoli di algoritmi e ingegneria.'],['In quali lingue lavori?','Cinese (madrelingua), inglese (C1) e italiano (C1).'],['Quando ti laurei?','La magistrale in Linguistic Computing alla Cattolica dovrebbe concludersi nel 2027.'],['Puoi fare un tirocinio mentre studi?','Sì, sia full-time che part-time: i corsi del master non hanno obbligo di frequenza.']],
+ stops:[
+  {kick:'Benvenuti',title:'Ciao, sono Mina',org:'Mingxuan Jin · Milano',meta:['Cerco tirocini in ingegneria','Trilingue'],pts:['Studentessa della Laurea Magistrale in Linguistic Computing all’Università Cattolica, punto a ruoli di ingegneria e ML.','Dalla laurea in lingua italiana alle tecnologie del linguaggio: dati per LLM, NLP e agenti AI.','Cinese madrelingua, inglese C1, italiano C1: lavoro bene in tutte e tre.'],tags:['NLP','Agenti AI','Backend','Python']},
+  {kick:'2021 – 2025 · Pechino',title:'Laurea in Lingua e Cultura Italiana',org:'Beijing Foreign Studies University',meta:['Pechino, Cina','Italiano C1'],pts:['Quattro anni di lingua, letteratura e cultura italiana.','Certificazione di italiano C1 superata al terzo anno.'],tags:['Italiano','Traduzione','Linguistica']},
+  {kick:'Anno di scambio · Umbria',title:'Studentessa in scambio',org:'Università per Stranieri di Perugia',meta:['Perugia, Italia'],pts:['Un anno di scambio nell’università italiana per studenti stranieri.','Ho studiato e vissuto interamente in italiano, in una città di collina sopra la valle del Tevere.'],tags:['Italiano','Interculturale']},
+  {kick:'Tirocinio · Pechino',title:'Tirocinante NLP',org:'NIO',meta:['Pechino, Cina'],pts:['Ho lavorato sui dati di addestramento in italiano per modelli linguistici di grandi dimensioni.','Ho fatto da ponte tra qualità linguistica ed esigenze del modello per il mercato italiano.'],tags:['Dati per LLM','NLP','Italiano']},
+  {kick:'2025 – 2027 (previsto) · Milano',title:'Laurea Magistrale in Linguistic Computing',org:'Università Cattolica del Sacro Cuore',meta:['Milano, Italia','Esonero tasse + borsa di studio'],pts:['Magistrale in linguistica computazionale e tecnologie del linguaggio.','Studio molto oltre il programma: agenti AI, sviluppo backend e algoritmi.'],tags:['Linguistica computazionale','Python','ML']},
+  {kick:'Inizio nel 2026 · Milano',title:'Data Analysis & Insights Project Intern',org:'TikTok Italia',meta:['Milano, Italia'],pts:['Analisi dei dati e insight per il mercato e-commerce italiano.'],tags:['Analisi dati','E-commerce','Insight']},
+  {kick:'Competenze e progetti personali',title:'Il Faro-Laboratorio',org:'Cosa costruisco nel tempo libero',meta:['Sempre al lavoro'],pts:['Agenti AI con LangChain, LangGraph e deepagents.','Sviluppo backend; pratica di algoritmi per i colloqui tecnici.','Un desktop pet che mostra la mia quota di utilizzo di Claude, fatto in vibe coding a partire dalle foto del mio cane.','Quest’isola: un curriculum 3D scritto in Three.js.','Certificazioni in corso: Microsoft DP-800, AWS Solutions Architect Associate.'],tags:['LangGraph','LangChain','Python','Backend','Three.js','Azure','AWS']},
+  {kick:'Scrivimi',title:'Il Molo della Posta',org:'Vivo a Milano',meta:['Tirocini in ingegneria','Milano · poi Dublino'],pts:['Cerco tirocini pratici in ingegneria e ML in aziende internazionali a Milano.','Posso sostenere colloqui in inglese, italiano o cinese.'],tags:['Milano','Anche da remoto','EN / IT / ZH']}],
+ ui:{tagline:'Magistrale in Linguistic Computing a Milano · NLP, agenti AI e backend · 中文 / English / Italiano',tour:'Inizia il tour',plain:'CV testuale',passport:'Passaporto {c}/{n}',sound:'Suoni',clock:'Orologio',night:'Cielo notturno',helloOpen:'L’isola di Mina ▸',hint:'Clicca un edificio · clicca sul prato per fare due passi',visit:'Visita l’isola',loading:'L’isola sta emergendo…',ready:'Un curriculum da esplorare a piedi',failed:'L’isola 3D non si carica qui: apro il CV testuale.',soundOn:'Suoni on',soundOff:'Suoni off',next:'Avanti →',backHome:'Torna a casa',cvSub:'Milano · Laurea Magistrale in Linguistic Computing (2025–2027) · Cinese (madrelingua), inglese C1, italiano C1',hTimeline:'Cronologia',hLang:'Lingue',hExp:'Esperienza e formazione',hAsk:'Chiedi a Mina',replay:'Rivedi l’apertura',notes:'Appunti di studio',made:'Realizzato con Three.js e Blender',passTitle:'Passaporto dell’isola',passFull:'Tutti gli 8 timbri raccolti. Grazie per l’esplorazione!',passNote:'{c} timbri su {n}. Visita ogni edificio per completare il passaporto.',stamp:'Timbro raccolto! <b></b> {c}/{n}',fullLine:'Passaporto completo! Hai visto tutta la mia storia. Grazie della visita.',about:'Chi sono',languages:'Lingue',skills:'Competenze',highlights:'In evidenza',projects:'Progetti',photos:'Foto',letter:'Scrivi una lettera',ask:'Chiedi a Mina',after:'Cosa cerco',lName:'Il tuo nome',lEmail:'La tua email',lMsg:'Messaggio',copy:'Copia la lettera',openMail:'Apri nell’email',copied:'Copiato! Incollalo in un’email per Mina.',blocked:'Qui la copia è bloccata: seleziona il messaggio e copialo tu.',hi:'Ciao Mina,',mailLabel:'Email di Mina: ',loc:'it-IT',introTitle:'L’isola di Mina',hideCard:'Nascondi il biglietto',hideClock:'Nascondi l’orologio',close:'Chiudi',sections:'Sezioni del capitolo',langPick:'Lingua'}}};
+window.SHORT=[];window.LINES=[];window.LANG='en';window.langHooks=[];
+window.T=(k,v)=>{let s=(window.I18N[window.LANG].ui[k]??window.I18N.en.ui[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+
+</script>
 <script>
 {
 const STOPS=[
@@ -332,7 +389,7 @@ const STOPS=[
  {id:'ucsc',n:'4',c:'#b77dee',kick:'2025 – 2027 (expected) · Milan',title:'MSc, Linguistic Computing',org:'Università Cattolica del Sacro Cuore',meta:['Milan, Italy','Tuition waiver + scholarship'],
   pts:['Master’s in computational linguistics and language technology.','Self-studying well beyond the syllabus: AI agents, backend development and algorithms.'],
   tags:['Computational linguistics','Python','ML']},
- {id:'tts',n:'5',c:'#f08aa0',kick:'Joining 2026 · Milan',title:'Data Analysis & Insights Project Intern',org:'TikTok Shop Italy',meta:['Milan, Italy'],
+ {id:'tts',n:'5',c:'#f08aa0',kick:'Joining 2026 · Milan',title:'Data Analysis & Insights Project Intern',org:'TikTok Italy',meta:['Milan, Italy'],
   pts:['Data analysis and insights for the Italian e-commerce market.'],
   tags:['Data analysis','E-commerce','Insights']},
  {id:'lab',n:'6',c:'#5fc4a4',kick:'Skills & side projects',title:'The Workshop Lighthouse',org:'What I build in my own time',meta:['Always shipping'],
@@ -351,21 +408,38 @@ window.FAQ=[
  ['When do you graduate?','My MSc in Linguistic Computing at Università Cattolica is expected to finish in 2027.'],
  ['Can you do an internship during your studies?','Yes. Full-time or part-time both work, since my master\u2019s courses do not require attendance.']];
 window.LANGS=[['Chinese','Native',100],['English','C1',83],['Italian','C1',83]];
-window.TIMELINE=[['BA · BFSU',2021,2025,'#fc736d'],['MSc · Cattolica',2025,2027,'#b77dee'],['TikTok Shop',2026,2026,'#f08aa0']];
+window.TIMELINE=[['BA · BFSU',2021,2025,'#fc736d'],['MSc · Cattolica',2025,2027,'#b77dee'],['TikTok',2026,2026,'#f08aa0']];
 window.mkFaq=(host)=>{host.innerHTML='';window.FAQ.forEach(([q,a],i)=>{const d=document.createElement('div');d.className='faq';const b=document.createElement('button');b.type='button';b.setAttribute('aria-expanded','false');const ic=document.createElement('i');ic.textContent='+';ic.setAttribute('aria-hidden','true');b.append(ic,document.createTextNode(q));const w=document.createElement('div');w.className='a';const inner=document.createElement('div');inner.textContent=a;w.appendChild(inner);b.onclick=()=>{const o=d.classList.toggle('open');b.setAttribute('aria-expanded',String(o))};d.append(b,w);host.appendChild(d)})};
 window.mkLangs=(host)=>{host.innerHTML='';window.LANGS.forEach(([n,l,p])=>{const r=document.createElement('div');r.className='lang';r.innerHTML='<span></span><span class="trk" role="progressbar" aria-valuemin="0" aria-valuemax="100"><span class="fil"></span></span><span class="lv"></span>';r.children[0].textContent=n;r.children[2].textContent=l;r.children[1].setAttribute('aria-valuenow',p);r.children[1].setAttribute('aria-label',n+' '+l);host.appendChild(r);requestAnimationFrame(()=>requestAnimationFrame(()=>{r.querySelector('.fil').style.width=p+'%'}))})};
 {const Y0=2021,Y1=2027,cal=document.getElementById('cvCal');cal.innerHTML='<div class="yrs">'+Array.from({length:Y1-Y0+1},(_,i)=>`<span>${Y0+i}</span>`).join('')+'</div>'+window.TIMELINE.map(([n,a,b,c])=>`<div class="rowx"><span class="bar" style="grid-column:${a-Y0+1} / ${b-Y0+2};background:${c}">${n}</span></div>`).join('')}
 document.getElementById('yr').textContent=new Date().getFullYear();
 document.getElementById('replay').onclick=()=>location.reload();
+window.STOPS_EN=JSON.parse(JSON.stringify(STOPS));
+const renderCv=()=>{document.getElementById('cvList').innerHTML=STOPS.map(s=>`<section><h3>${esc(s.title)} — ${esc(s.org)}</h3><p class="when">${esc(s.kick)}</p><ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></section>`).join('');
+ const Y0=2021,Y1=2027,cal=document.getElementById('cvCal');cal.innerHTML='<div class="yrs">'+Array.from({length:Y1-Y0+1},(_,i)=>`<span>${Y0+i}</span>`).join('')+'</div>'+window.TIMELINE.map(([n,a,b,c])=>`<div class="rowx"><span class="bar" style="grid-column:${a-Y0+1} / ${b-Y0+2};background:${c}">${esc(n)}</span></div>`).join('');
+ if(cv.classList.contains('open')){window.mkLangs(document.getElementById('cvLang'));window.mkFaq(document.getElementById('cvFaq'))}};
+window.setLang=(l)=>{if(!window.I18N[l])l='en';window.LANG=l;const D=window.I18N[l],E=window.I18N.en;try{localStorage.setItem('isle-lang',l)}catch(e){}
+ document.documentElement.lang=l==='zh'?'zh-CN':l;
+ STOPS.forEach((s,i)=>Object.assign(s,(D.stops||[])[i]||window.STOPS_EN[i]));
+ window.SHORT.splice(0,window.SHORT.length,...D.short);window.LINES.splice(0,window.LINES.length,...D.lines);
+ window.FAQ=D.faq;window.LANGS=D.langs.map((x,i)=>[x[0],x[1],E.langs&&[100,83,83][i]]);window.TIMELINE=window.TIMELINE.map((t,i)=>[D.timeline[i],t[1],t[2],t[3]]);
+ document.querySelectorAll('[data-i]').forEach(el=>el.textContent=window.T(el.dataset.i));
+ document.querySelectorAll('[data-ia]').forEach(el=>el.setAttribute('aria-label',window.T(el.dataset.ia)));
+ document.querySelectorAll('.langs button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);b.setAttribute('aria-pressed',String(b.dataset.l===l))});
+ const ih=document.querySelector('#intro h1');if(ih){ih.innerHTML='';ih.setAttribute('aria-label',window.T('introTitle'));[...window.T('introTitle')].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.animationDelay=(i*.09)+'s';ih.appendChild(sp)})}
+ const isub=document.getElementById('introSub');if(isub)isub.textContent=window.T(window.__islandReady?'ready':'loading');
+ renderCv();window.langHooks.forEach(f=>{try{f(l)}catch(e){console.warn(e)}})};
+document.addEventListener('click',e=>{const b=e.target.closest('.langs button');if(b)window.setLang(b.dataset.l)});
 document.getElementById('cvList').innerHTML=STOPS.map(s=>`<section><h3>${esc(s.title)} — ${esc(s.org)}</h3><p class="when">${esc(s.kick)}</p><ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></section>`).join('');
 const cv=document.getElementById('cv');
 const openCv=()=>{window.mkLangs(document.getElementById('cvLang'));window.mkFaq(document.getElementById('cvFaq'));cv.classList.add('open');document.getElementById('cvClose').focus()};
 document.getElementById('openCv').onclick=()=>window.__iris?window.__iris(openCv):openCv();
 document.getElementById('cvClose').onclick=()=>cv.classList.remove('open');
 cv.addEventListener('click',e=>{if(e.target===cv)cv.classList.remove('open')});
-const ih=document.querySelector('#intro h1');[...'Mina\u2019s Island'].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?'\u00a0':ch;sp.style.animationDelay=(i*.09)+'s';ih.appendChild(sp)});
+
 [['l',-8],['r',48]].forEach(([side,x0])=>{const c=document.querySelector('#intro .cl.'+side);for(let i=0;i<10;i++){const sp=document.createElement('span'),w=200+((i*137)%9)*32;sp.style.cssText=`width:${w}px;height:${w*.6}px;left:${x0+((i*53)%10)*5.4}%;top:${-8+i*11}%`;c.appendChild(sp)}});
-setTimeout(()=>{if(!window.__islandReady){document.getElementById('introSub').textContent='The 3D island could not load here — opening the plain resume.';setTimeout(()=>{const I=document.getElementById('intro');if(I)I.remove();cv.classList.add('open')},1500)}},12000);
+{let l=null;try{l=localStorage.getItem('isle-lang')}catch(e){}if(!l){const n=(navigator.language||'en').toLowerCase();l=n.startsWith('zh')?'zh':n.startsWith('it')?'it':'en'}window.setLang(l)}
+setTimeout(()=>{if(!window.__islandReady){document.getElementById('introSub').textContent=window.T('failed');setTimeout(()=>{const I=document.getElementById('intro');if(I)I.remove();cv.classList.add('open')},1500)}},12000);
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -374,7 +448,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 {
-const STOPS=window.STOPS, $=id=>document.getElementById(id);
+const STOPS=window.STOPS, $=id=>document.getElementById(id), T=window.T, esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -481,7 +555,7 @@ place(4,ang(4),R_LM,G=>{
  box(g,1.1,4.6,1.1,0xb0553b,-2.4,.25,-.9);for(let i=0;i<2;i++)arch(g,-2.4,3.4+i*.0,-.34,.36,.5);
  box(g,1.3,.18,1.3,0xf3ead8,-2.4,4.85,-.9);roof(g,1.25,1.1,1.25,0x8c3f2c,-2.4,5.03,-.9);
 });
-// 5 TikTok Shop
+// 5 TikTok
 place(5,ang(5),R_LM,G=>{
  const g=new THREE.Group();g.name='proc';G.add(g);
  box(g,5,.25,3.6,0xe4e0ea,0,0,0);box(g,3.6,3,2.4,0xf4f1f6,-.3,.25,-.4);
@@ -513,6 +587,15 @@ place(7,0,15.3,g=>{
  g.userData.boat=boat;
 });
 
+// school name over the BFSU arch (model space: arch front face at z≈0.476, lintel y≈0.33–0.42)
+function addBfsuSign(model){const cv=document.createElement('canvas');cv.width=1400;cv.height=260;const draw=()=>{const c=cv.getContext('2d');c.clearRect(0,0,1400,260);
+  c.textAlign='center';c.textBaseline='middle';c.shadowColor='rgba(60,20,10,.55)';c.shadowOffsetY=4;c.shadowBlur=2;c.fillStyle='#f7e4a8';
+  c.font='700 150px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';c.fillText('北京外国语大学',700,100);
+  c.font='800 52px Nunito,"Noto Sans SC",sans-serif';c.fillText('BEIJING FOREIGN STUDIES UNIVERSITY',700,215);tex.needsUpdate=true};
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(.46,.085),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
+ sign.position.set(.075,.378,.484);sign.raycast=()=>{};model.add(sign);draw();
+ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('700 150px "Noto Sans SC"','北京外国语大学'),document.fonts.load('800 52px Nunito')]).then(draw,()=>{})}
 // Blender-built models replace the code-built ones once loaded
 const loader0=new GLTFLoader();
 function b64bytes(str){const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
@@ -529,6 +612,7 @@ const loader={load(url,onLoad,_p,onErr){fetch(url).then(r=>{if(!r.ok)throw new E
   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.userData.stop=stop;
    const mm=o.material;mm.flatShading=!!flat;mm.roughness=Math.max(mm.roughness,.6);mm.metalness=0;
    if(mm.name==='Window'){mm.emissive=new THREE.Color(0xffc766);mm.emissiveIntensity=night?1.3:0;glows.push(mm)}mm.needsUpdate=true});
+  if(file==='bfsu')addBfsuSign(m);
   const l=landmarks.find(x=>x.stop===stop);const proc=l.g.getObjectByName('proc');if(proc)proc.visible=false;l.g.add(m)},undefined,()=>{})});
 
 // trees, flowers
@@ -600,17 +684,10 @@ let AC=null,soundOn=false;try{soundOn=localStorage.getItem('isle-sound')==='1'}c
 const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
 function tone(f,d,type='triangle',g=.05,when=0){if(!soundOn)return;const a=ac();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t0=a.currentTime+when;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t0);v.gain.linearRampToValueAtTime(g,t0+.012);v.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(v).connect(a.destination);o.start(t0);o.stop(t0+d+.03)}
 const blip=()=>tone(560+Math.random()*360,.06,'sine',.03),chime=()=>[660,880,1175,1320].forEach((f,i)=>tone(f,.4,'triangle',.045,i*.08)),boop=()=>tone(392,.09,'sine',.05),step=()=>tone(180+Math.random()*40,.04,'sine',.02);
-function setSound(on){soundOn=on;try{localStorage.setItem('isle-sound',on?'1':'0')}catch(e){}$('introSound').textContent=on?'Sound on':'Sound off';$('introSound').setAttribute('aria-pressed',String(on));$('soundBtn').setAttribute('aria-checked',String(on));$('soundBtn').querySelector('.inner').textContent=on?'ON':'OFF';if(on){ac();boop()}}
+function setSound(on){soundOn=on;try{localStorage.setItem('isle-sound',on?'1':'0')}catch(e){}const isb=$('introSound');if(isb){isb.textContent=T(on?'soundOn':'soundOff');isb.setAttribute('aria-pressed',String(on))}$('soundBtn').setAttribute('aria-checked',String(on));$('soundBtn').querySelector('.inner').textContent=on?'ON':'OFF';if(on){ac();boop()}}
 setSound(soundOn);$('introSound').onclick=()=>setSound(!soundOn);$('soundBtn').onclick=()=>setSound(!soundOn);
 // --- speech bubble, emote, toast
-const LINES=['Hi, welcome to my island! Every building is a chapter of my story. Pick one, or just take a walk.',
- 'Four years of Italian in Beijing. This is where it all started!',
- 'My exchange year, up on a hill in Umbria. I even started dreaming in Italian here.',
- 'At NIO I built Italian training data for large language models. Ciao!',
- 'My master’s in Milan: computational linguistics, plus a lot of self-study on the side.',
- 'Next chapter: data and insights for TikTok Shop Italy.',
- 'My workshop! Agents, backends, a desktop pet… and this island.',
- 'Want to say hi? The mailbox is always open.'];
+const LINES=window.LINES;
 const talk=$('talk'),talkText=$('talkText');let talkTimer=null,talkHide=null,talkFull='';
 let talkDone=null;const fireDone=()=>{const f=talkDone;talkDone=null;f&&f()};
 function say(txt,done){clearInterval(talkTimer);clearTimeout(talkHide);talkDone=done||null;talkFull=txt;talk.classList.add('on');talk.classList.remove('done');talkText.textContent='';let i=0;
@@ -622,7 +699,7 @@ const emoteEl=$('emote');function emote(ch){emoteEl.textContent=ch;emoteEl.class
 let toastT=null;function toast(html){const el=$('toast');el.innerHTML=html;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2800)}
 
 // pins
-const pinsEl=$('pins');const SHORT=['Home','BFSU','Perugia','NIO','Cattolica','TikTok Shop','Workshop','Mail dock'];
+const pinsEl=$('pins');const SHORT=window.SHORT;
 const pinEls=landmarks.map(l=>{const s=STOPS[l.stop];const b=document.createElement('button');b.className='pin';b.style.setProperty('--c',s.c);b.innerHTML=`<i>${s.n}</i><b>${SHORT[l.stop]}</b>`;b.setAttribute('aria-label',`${s.title}, ${s.org}`);b.onclick=()=>go(l.stop);b.onmouseenter=()=>showTip(b,l.stop);b.onmouseleave=hideTip;b.onfocus=()=>showTip(b,l.stop);b.onblur=hideTip;pinsEl.appendChild(b);return b});
 let tipPin=null;const tipEl=$('tip');function showTip(b,i){tipPin=b;$('tipT').textContent=STOPS[i].title;$('tipK').textContent=STOPS[i].kick;tipEl.classList.add('on')}function hideTip(){tipPin=null;tipEl.classList.remove('on')}
 const pinH=[3.6,4.6,6.4,4.8,6.2,5.6,7.6,2.2];
@@ -648,16 +725,16 @@ window.__iris=iris;
 // --- stamps (passport) remembered in this browser
 const ART=['13-honey-garden','21-owl-library','26-lemon-grove','24-bicycle-day','15-reading-nook','28-gift-party','08-cosmos','12-polar-post'];
 let stamps={};try{stamps=JSON.parse(localStorage.getItem('isle-stamps')||'{}')}catch(e){}
-const today=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const today=()=>new Date().toLocaleDateString(T('loc'),{month:'short',day:'numeric'});
 function stampEl(i,anim){const s=STOPS[i],d=document.createElement('div');d.className='stamp'+(anim?' thump':'');d.style.setProperty('--c',s.c);
  const b=document.createElement('b');b.textContent=SHORT[i];const sm=document.createElement('small');sm.textContent=stamps[i]||'';d.append(b,sm);return d}
-function markPins(){pinEls.forEach((b,k)=>b.classList.toggle('new',!stamps[landmarks[k].stop]));$('passBtn').textContent=`Passport ${Object.keys(stamps).length}/${STOPS.length}`}
+function markPins(){pinEls.forEach((b,k)=>b.classList.toggle('new',!stamps[landmarks[k].stop]));$('passBtn').textContent=T('passport',{c:Object.keys(stamps).length,n:STOPS.length})}
 function collectStamp(i){const fresh=!stamps[i];if(fresh){stamps[i]=today();try{localStorage.setItem('isle-stamps',JSON.stringify(stamps))}catch(e){}}
  const k=$('kStamp');k.replaceWith(stampEl(i,fresh));const n=card.querySelector('.art .stamp');n.id='kStamp';markPins();
- if(fresh){tone(523,.12,'square',.03);tone(392,.18,'square',.03,.08);const c=Object.keys(stamps).length;toast(`Stamp collected! <b></b> ${c}/${STOPS.length}`);$('toast').querySelector('b').textContent=SHORT[i];
-  if(c===STOPS.length)setTimeout(()=>{chime();say('Your passport is full! You\u2019ve seen my whole story. Thanks for visiting.')},1400)}}
+ if(fresh){tone(523,.12,'square',.03);tone(392,.18,'square',.03,.08);const c=Object.keys(stamps).length;toast(T('stamp',{c,n:STOPS.length}));$('toast').querySelector('b').textContent=SHORT[i];
+  if(c===STOPS.length)setTimeout(()=>{chime();say(T('fullLine'))},1400)}}
 function openPass(){const gr=$('passGrid');gr.innerHTML='';STOPS.forEach((s,i)=>{const slot=document.createElement('div');slot.className='slot';if(stamps[i])slot.appendChild(stampEl(i,false));else slot.textContent=s.n;gr.appendChild(slot)});
- const c=Object.keys(stamps).length;$('passNote').textContent=c===STOPS.length?'All 8 stamps collected. Thanks for exploring!':`${c} of ${STOPS.length} stamps. Visit every building to fill your passport.`;$('pass').classList.add('open');$('passClose').focus()}
+ const c=Object.keys(stamps).length;$('passNote').textContent=c===STOPS.length?T('passFull'):T('passNote',{c,n:STOPS.length});$('pass').classList.add('open');$('passClose').focus()}
 $('passBtn').onclick=openPass;$('passClose').onclick=()=>$('pass').classList.remove('open');$('pass').addEventListener('click',e=>{if(e.target===$('pass'))$('pass').classList.remove('open')});
 // --- card tabs
 const CONTACT={email:'',linkedin:''};
@@ -665,15 +742,15 @@ function tabsFor(i){const s=STOPS[i],pts=()=>{const u=document.createElement('ul
  tags=()=>{const d=document.createElement('div');d.className='tags';s.tags.forEach(t=>{const c=document.createElement('span');c.textContent=t;d.appendChild(c)});return d},
  langs=()=>{const d=document.createElement('div');window.mkLangs(d);return d},faq=()=>{const d=document.createElement('div');window.mkFaq(d);return d},
  photos=()=>{const d=document.createElement('div');d.className='frames';(s.photos||[]).forEach(([src,alt])=>{const f=document.createElement('div');f.className='frame';const im=new Image();im.src=src;im.alt=alt||'';im.loading='lazy';f.appendChild(im);d.appendChild(f)});return d};
- const T=s.id==='home'?[['About me',pts],['Languages',langs],['Skills',tags]]:s.id==='dock'?[['Write a letter',letter],['Ask Mina',faq],['What I\u2019m after',pts]]:s.id==='lab'?[['Projects',pts],['Skills',tags]]:[['Highlights',pts],['Skills',tags]];
- if(s.photos&&s.photos.length)T.splice(1,0,['Photos',photos]);return T}
+ const TB=s.id==='home'?[[T('about'),pts],[T('languages'),langs],[T('skills'),tags]]:s.id==='dock'?[[T('letter'),letter],[T('ask'),faq],[T('after'),pts]]:s.id==='lab'?[[T('projects'),pts],[T('skills'),tags]]:[[T('highlights'),pts],[T('skills'),tags]];
+ if(s.photos&&s.photos.length)TB.splice(1,0,[T('photos'),photos]);return TB}
 function letter(){const f=document.createElement('form');f.className='letter';f.noValidate=true;
- f.innerHTML='<label>Your name<input name="n" autocomplete="name"></label><label>Your email<input name="e" type="email" autocomplete="email"></label><label>Message<textarea name="m" rows="4"></textarea></label><div class="row"><button class="btn" type="submit">Copy letter</button></div><p class="note" aria-live="polite"></p>';
- if(CONTACT.email){const a=document.createElement('a');a.className='btn ghost';a.textContent='Open in email';a.style.display='inline-flex';a.style.alignItems='center';f.querySelector('.row').appendChild(a);
+ f.innerHTML=`<label>${esc(T('lName'))}<input name="n" autocomplete="name"></label><label>${esc(T('lEmail'))}<input name="e" type="email" autocomplete="email"></label><label>${esc(T('lMsg'))}<textarea name="m" rows="4"></textarea></label><div class="row"><button class="btn" type="submit">${esc(T('copy'))}</button></div><p class="note" aria-live="polite"></p>`;
+ if(CONTACT.email){const a=document.createElement('a');a.className='btn ghost';a.textContent=T('openMail');a.style.display='inline-flex';a.style.alignItems='center';f.querySelector('.row').appendChild(a);
   const upd=()=>{a.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('Hello from your island')+'&body='+encodeURIComponent(f.m.value+'\n\n'+f.n.value+' '+f.e.value)};f.addEventListener('input',upd);upd();
-  const p=document.createElement('p');p.className='note';p.innerHTML='Mina\u2019s email: <span class="addr"></span>';p.querySelector('.addr').textContent=CONTACT.email;f.appendChild(p)}
- f.addEventListener('submit',e=>{e.preventDefault();const txt=`Hi Mina,\n\n${f.m.value.trim()}\n\n${f.n.value.trim()}${f.e.value.trim()?' \u00b7 '+f.e.value.trim():''}`;const note=f.querySelector('.note');
-  navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{note.textContent='Copied! Paste it into an email to Mina.';tone(784,.15,'triangle',.04)},()=>{note.textContent='Copying is blocked here. Select the message and copy it yourself.'})});return f}
+  const p=document.createElement('p');p.className='note';p.innerHTML='<span></span><span class="addr"></span>';p.firstChild.textContent=T('mailLabel');p.querySelector('.addr').textContent=CONTACT.email;f.appendChild(p)}
+ f.addEventListener('submit',e=>{e.preventDefault();const txt=`${T('hi')}\n\n${f.m.value.trim()}\n\n${f.n.value.trim()}${f.e.value.trim()?' \u00b7 '+f.e.value.trim():''}`;const note=f.querySelector('.note');
+  navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>{note.textContent=T('copied');tone(784,.15,'triangle',.04)},()=>{note.textContent=T('blocked')})});return f}
 function showTab(i,k){const T=tabsFor(i),bar=$('kTabs'),body=$('kBody');bar.innerHTML='';T.forEach(([lab],j)=>{const b=document.createElement('button');b.className='tab'+(j===k?' on':'');b.role='tab';b.setAttribute('aria-selected',String(j===k));b.textContent=lab;b.onclick=()=>{boop();showTab(i,j)};bar.appendChild(b)});
  body.innerHTML='';body.appendChild(T[k][1]());body.scrollTop=0}
 function go(i){const wasOpen=card.classList.contains('open');if(!wasOpen&&!irisBusy){iris(()=>openStop(i,true));return}openStop(i,false)}
@@ -681,7 +758,7 @@ function openStop(i,quick){cur=(i+STOPS.length)%STOPS.length;const s=STOPS[cur];
  card.style.setProperty('--c',s.c);card.style.setProperty('--art',`url("art/${ART[cur]}.jpg")`);$('kRib').style.setProperty('--rf',s.c);$('kRibT').textContent=SHORT[cur];$('kKick').textContent=s.kick;$('kTitle').textContent=s.title;$('kOrg').textContent=s.org;
  $('kMeta').innerHTML='';s.meta.forEach(m=>{const c=document.createElement('span');c.className='chip';c.textContent=m;$('kMeta').appendChild(c)});
  showTab(cur,0);collectStamp(cur);
- $('kCount').textContent=`${cur+1} / ${STOPS.length}`;$('next').textContent=cur===STOPS.length-1?'Back home':'Next →';
+ $('kCount').textContent=`${cur+1} / ${STOPS.length}`;$('next').textContent=cur===STOPS.length-1?T('backHome'):T('next');$('kTabs').setAttribute('aria-label',T('sections'));
  card.classList.add('open');document.body.classList.add('reading');card.setAttribute('aria-hidden','false');
  pinEls.forEach((b,k)=>b.classList.toggle('on',landmarks[k].stop===cur));
  const lc=cur;hush();walkToStop(cur,()=>{if(cur===lc){emote('!');closeUp();say(LINES[lc],()=>later(()=>{if(cur===lc&&!userCam)flyTo(heroView(lc))},1500))}});
@@ -733,9 +810,17 @@ function theme(){const k=phase(),P=PH[k];night=k==='night';
 window.__sky=h=>{forceHour=h;theme()};
 const p2=n=>String(n).padStart(2,'0');let lastPhase=phase();
 function tick(){const d=new Date();$('hh').textContent=p2(d.getHours());$('mm').textContent=p2(d.getMinutes());
- $('md').textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric'});$('wd').textContent=d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase();
+ $('md').textContent=d.toLocaleDateString(T('loc'),{month:'short',day:'numeric'});$('wd').textContent=d.toLocaleDateString(T('loc'),{weekday:'short'}).toUpperCase();
  const ph=phase();if(ph!==lastPhase){lastPhase=ph;theme()}}
 tick();setInterval(tick,1000);
+window.langHooks.push(()=>{pinEls.forEach((b,k)=>{const i=landmarks[k].stop;b.querySelector('b').textContent=SHORT[i];b.setAttribute('aria-label',`${STOPS[i].title}, ${STOPS[i].org}`)});
+ markPins();tick();setSound(soundOn);$('clockX').setAttribute('aria-label',T('hideClock'));$('helloX').setAttribute('aria-label',T('hideCard'));$('close').setAttribute('aria-label',T('close'));
+ if(cur>=0){const s=STOPS[cur];$('kRibT').textContent=SHORT[cur];const sb=card.querySelector('.art .stamp b');if(sb)sb.textContent=SHORT[cur];$('kKick').textContent=s.kick;$('kTitle').textContent=s.title;$('kOrg').textContent=s.org;
+  $('kMeta').innerHTML='';s.meta.forEach(m=>{const c=document.createElement('span');c.className='chip';c.textContent=m;$('kMeta').appendChild(c)});
+  const on=[...$('kTabs').children].findIndex(b=>b.classList.contains('on'));showTab(cur,Math.max(0,on));$('next').textContent=cur===STOPS.length-1?T('backHome'):T('next');
+  if(talk.classList.contains('on'))say(LINES[cur])}
+ else if(talk.classList.contains('on')&&introState===2)say(LINES[0]);
+ if($('pass').classList.contains('open'))openPass()});
 function setHello(on){document.body.classList.toggle('nohello',!on);$('helloOpen').hidden=on;try{localStorage.setItem('isle-hello',on?'1':'0')}catch(e){}}
 try{if(localStorage.getItem('isle-hello')==='0')setHello(false)}catch(e){}
 $('helloX').onclick=()=>{setHello(false);$('helloOpen').focus()};$('helloOpen').onclick=()=>{setHello(true);$('helloX').focus()};
@@ -754,7 +839,8 @@ const ro=new ResizeObserver(size);ro.observe(document.body);size();
 camera.position.set(0,95,150);controls.target.copy(OV.tgt);controls.enabled=false;controls.autoRotate=false;
 // --- opening: clouds part, seaplane tows the banner, camera glides down, Mina says hi
 let introState=0;
-function start(){if(introState)return;introState=1;ac();chime();const I=$('intro');I.classList.add('open');setTimeout(()=>I.classList.add('gone'),reduce?0:1000);setTimeout(()=>I.remove(),reduce?50:2000);
+function start(){if(introState)return;introState=1;ac();chime();const I=$('intro'),pk=I.querySelector('.peek');if(pk&&!reduce){pk.classList.add('hop');setTimeout(()=>start2(I),380)}else start2(I)}
+function start2(I){I.classList.add('open');setTimeout(()=>I.classList.add('gone'),reduce?0:1000);setTimeout(()=>I.remove(),reduce?50:2000);
  planeT=reduce?-1:0;plane.visible=!reduce;
  fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:OV.pos.clone(),t1:OV.tgt.clone(),s:performance.now()+(reduce?0:400),d:reduce?1:3800,
   done:()=>{controls.enabled=true;introState=2;emote('!');closeUp();say(LINES[0],()=>later(()=>{if(cur<0&&!userCam)flyTo(OV)},1500));setTimeout(()=>{if(cur<0&&!fly)controls.autoRotate=!reduce},10000)}}}
@@ -800,7 +886,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
  tmp.copy(mina.position);tmp.y+=2.35;tmp.project(camera);emoteEl.style.left=((tmp.x*.5+.5)*innerWidth)+'px';emoteEl.style.top=((-tmp.y*.5+.5)*innerHeight)+'px';
  if(tipPin){const r=tipPin.getBoundingClientRect();tipEl.style.left=(r.left+r.width/2)+'px';tipEl.style.top=r.top+'px'}
  if(snow){const a=snow.geometry.attributes.position.array,sp=snow.userData.sp;for(let i=0;i<sp.length;i++){a[i*3+1]-=sp[i]*dt;a[i*3]+=Math.sin(t*.8+i)*dt*.3;if(a[i*3+1]<-1)a[i*3+1]=32}snow.geometry.attributes.position.needsUpdate=true}
- if(first){first=false;markPins();window.__islandReady=true;const b=$('startBtn');if(b){b.disabled=false;$('introSub').textContent='A resume you can walk around';b.focus()}}
+ if(first){first=false;markPins();window.__islandReady=true;const b=$('startBtn');if(b){b.disabled=false;$('introSub').textContent=T('ready');b.focus()}}
 });
 }
 </script>
