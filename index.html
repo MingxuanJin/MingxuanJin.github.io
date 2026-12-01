@@ -769,8 +769,8 @@ let userCam=false,laterT=null;const later=(f,ms)=>{clearTimeout(laterT);laterT=s
 function groundY(x,z){if(Math.hypot(x,z)>15.3)return -.48;const h=landmarks.find(l=>l.stop===2).g.position,d=Math.hypot(x-h.x,z-h.z);
  return d>=4.5?0:d<=3.7?1.5:1.5*(4.5-d)/.8}
 function closeUp(){userCam=false;document.body.classList.add('closeup');const a=face,dir=new THREE.Vector3(Math.sin(a),0,Math.cos(a)),right=new THREE.Vector3(dir.z,0,-dir.x),b=mina.position.clone(),open=card.classList.contains('open');
- const sh=open&&!narrow()?.62:0,eye=b.clone().add(new THREE.Vector3(0,1.5,0));
- const pos=eye.clone().addScaledVector(dir,narrow()?2.7:2.05).add(new THREE.Vector3(0,.22,0)).addScaledVector(right,sh-.35),tgt=eye.clone().add(new THREE.Vector3(0,-.05,0)).addScaledVector(right,sh);
+ const n=narrow(),dist=n?6.4:5.2,sh=open&&!n&&document.body.classList.contains('nohello')?1.05:0,eye=b.clone().add(new THREE.Vector3(0,1.4,0));
+ const pos=eye.clone().addScaledVector(dir,dist).add(new THREE.Vector3(0,.55,0)).addScaledVector(right,sh-.7),tgt=b.clone().add(new THREE.Vector3(0,n?.7:.95,0)).addScaledVector(right,sh);
  fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,s:performance.now(),d:reduce?1:1200};controls.autoRotate=false}
 const wideOut=()=>document.body.classList.remove('closeup');
 function heroView(i){if(i===0)return viewFor(0);const l=landmarks.find(x=>x.stop===i),dir=new THREE.Vector3(Math.sin(l.a),0,Math.cos(l.a)),right=new THREE.Vector3(dir.z,0,-dir.x),b=mina.position.clone();
