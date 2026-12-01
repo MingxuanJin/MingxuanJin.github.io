@@ -88,15 +88,12 @@ body.nohello #hello{display:none}body:not(.nohello) #helloOpen{display:none}body
 #intro.open .cl.l{transform:translateX(-80%)}#intro.open .cl.r{transform:translateX(80%)}
 #intro .ttl{position:relative;z-index:1;text-align:center;padding:0 16px;transition:opacity .5s,transform .6s}
 #intro.open .ttl{opacity:0;transform:translateY(-24px) scale(.96)}
-#intro .peek{position:relative;z-index:0;width:clamp(120px,17vw,170px);height:clamp(96px,13.5vw,136px);margin:0 auto -.16em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 74%,transparent 100%);mask-image:linear-gradient(#000 74%,transparent 100%)}
-#intro .peek .bob{position:absolute;inset:0;transform-origin:50% 100%}
-#intro .peek img{position:absolute;left:0;bottom:-34%;width:100%;transform:translateY(110%) rotate(-10deg);transform-origin:50% 90%;animation:peekUp 1s cubic-bezier(.34,1.56,.64,1) 1.1s forwards}
-#intro .peek .bob{animation:peekIdle 3.4s ease-in-out 2.2s infinite}
-#intro .peek.hop .bob{animation:peekHop .55s cubic-bezier(.3,1.6,.5,1)}
-@keyframes peekUp{0%{transform:translateY(110%) rotate(-10deg)}55%{transform:translateY(-7%) rotate(5deg)}78%{transform:translateY(2%) rotate(-2deg)}100%{transform:translateY(0) rotate(0)}}
-@keyframes peekIdle{0%,100%{transform:none}25%{transform:translateY(-4px) rotate(-4deg)}50%{transform:none}70%{transform:translateY(-2px) rotate(3deg)}}
-@keyframes peekHop{0%{transform:none}35%{transform:translateY(-22%) rotate(-6deg) scale(1.04)}65%{transform:translateY(-6%) rotate(5deg)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){#intro .peek img{animation:none;transform:none}#intro .peek .bob{animation:none}}
+#intro .tw{position:relative}
+#intro .peek{position:absolute;z-index:0;left:50%;bottom:52%;width:clamp(110px,15vw,160px);height:clamp(110px,15vw,160px);transform:translateX(-50%);overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 72%,transparent 100%);mask-image:linear-gradient(#000 72%,transparent 100%)}
+#intro .peek img{position:absolute;left:0;bottom:-30%;width:100%;transform:translateY(120%);transform-origin:50% 90%}
+#intro .peek.go img{animation:peekOnce 3.2s cubic-bezier(.4,0,.2,1) .4s both}
+@keyframes peekOnce{0%{transform:translateY(120%) rotate(-8deg)}16%{transform:translateY(-7%) rotate(4deg)}24%{transform:translateY(1%) rotate(-3deg)}34%{transform:translateY(0) rotate(5deg)}48%{transform:translateY(0) rotate(-2deg)}62%{transform:translateY(0) rotate(0)}72%{transform:translateY(-5%) rotate(0)}100%{transform:translateY(120%) rotate(6deg)}}
+@media(prefers-reduced-motion:reduce){#intro .peek{display:none}}
 .langs{display:inline-flex;gap:3px;padding:3px;margin-top:10px;background:rgba(255,255,255,.6);border:2px solid #c4b89e;border-radius:50px}
 .langs button{font:700 13px/1 Nunito,"Noto Sans SC",sans-serif;color:#8a7b66;background:transparent;border:0;border-radius:50px;padding:8px 13px;min-height:34px;transition:background .2s,color .2s}
 .langs button:hover{background:rgba(25,200,185,.1);color:var(--body)}.langs button.on{background:#0cc0b5;color:#fff9e3}
@@ -256,8 +253,7 @@ body.reading #hint,body.reading #hello p{display:none}
 <div id="intro">
   <div class="cl l"></div><div class="cl r"></div>
   <div class="ttl">
-    <div class="peek" aria-hidden="true"><div class="bob"><img src="art/mina-head.png" alt=""></div></div>
-    <h1 aria-label="Mina's Island"></h1>
+    <div class="tw"><div class="peek" aria-hidden="true"><img src="art/mina-head.png" alt=""></div><h1 aria-label="Mina's Island"></h1></div>
     <div class="sub"><span class="rib"><i class="rb l"></i><i class="rb r"></i><i class="rk l"></i><i class="rk r"></i><i class="rf"></i><span class="rt"><span id="introSub">Raising the island…</span></span></span></div>
     <div class="row"><button class="btn" id="startBtn" data-i="visit" disabled>Visit the island</button><button class="btn ghost" id="introSound" aria-pressed="false">Sound off</button></div>
     <div class="langs" role="group" data-ia="langPick" aria-label="Language"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">EN</button><button type="button" data-l="it">IT</button></div>
@@ -839,7 +835,7 @@ const ro=new ResizeObserver(size);ro.observe(document.body);size();
 camera.position.set(0,95,150);controls.target.copy(OV.tgt);controls.enabled=false;controls.autoRotate=false;
 // --- opening: clouds part, seaplane tows the banner, camera glides down, Mina says hi
 let introState=0;
-function start(){if(introState)return;introState=1;ac();chime();const I=$('intro'),pk=I.querySelector('.peek');if(pk&&!reduce){pk.classList.add('hop');setTimeout(()=>start2(I),380)}else start2(I)}
+function start(){if(introState)return;introState=1;ac();chime();start2($('intro'))}
 function start2(I){I.classList.add('open');setTimeout(()=>I.classList.add('gone'),reduce?0:1000);setTimeout(()=>I.remove(),reduce?50:2000);
  planeT=reduce?-1:0;plane.visible=!reduce;
  fly={p0:camera.position.clone(),t0:controls.target.clone(),p1:OV.pos.clone(),t1:OV.tgt.clone(),s:performance.now()+(reduce?0:400),d:reduce?1:3800,
@@ -886,7 +882,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),t=clock.e
  tmp.copy(mina.position);tmp.y+=2.35;tmp.project(camera);emoteEl.style.left=((tmp.x*.5+.5)*innerWidth)+'px';emoteEl.style.top=((-tmp.y*.5+.5)*innerHeight)+'px';
  if(tipPin){const r=tipPin.getBoundingClientRect();tipEl.style.left=(r.left+r.width/2)+'px';tipEl.style.top=r.top+'px'}
  if(snow){const a=snow.geometry.attributes.position.array,sp=snow.userData.sp;for(let i=0;i<sp.length;i++){a[i*3+1]-=sp[i]*dt;a[i*3]+=Math.sin(t*.8+i)*dt*.3;if(a[i*3+1]<-1)a[i*3+1]=32}snow.geometry.attributes.position.needsUpdate=true}
- if(first){first=false;markPins();window.__islandReady=true;const b=$('startBtn');if(b){b.disabled=false;$('introSub').textContent=T('ready');b.focus()}}
+ if(first){first=false;markPins();window.__islandReady=true;const b=$('startBtn');if(b){b.disabled=false;$('introSub').textContent=T('ready');const pk=document.querySelector('#intro .peek');if(pk)pk.classList.add('go');b.focus()}}
 });
 }
 </script>
